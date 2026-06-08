@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Expense Tracker</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+</head>
+
+<body>
+
+<div class="container">
+
+    <!-- Header -->
+    <div class="header">
+        <h1>
+            <i class="fa-solid fa-wallet"></i>
+            Expense Tracker
+        </h1>
+        <p>Track and manage your expenses efficiently</p>
+    </div>
+
+    <!-- Add Expense Form -->
+    <div class="card">
+
+        <h2>Add New Expense</h2>
+
+        <form id="expenseForm">
+
+            <div class="input-group">
+                <label for="date">Date</label>
+                <input type="date" id="date" required>
+            </div>
+
+            <div class="input-group">
+                <label for="category">Category</label>
+                <select id="category">
+                    <option>Food</option>
+                    <option>Travel</option>
+                    <option>Shopping</option>
+                    <option>Bills</option>
+                    <option>Other</option>
+                </select>
+            </div>
+
+            <div class="input-group">
+                <label for="expenseName">Expense Name</label>
+                <input
+                    type="text"
+                    id="expenseName"
+                    placeholder="Enter expense name"
+                    required>
+            </div>
+
+            <div class="input-group">
+                <label for="amount">Amount (₹)</label>
+                <input
+                    type="number"
+                    id="amount"
+                    placeholder="Enter amount"
+                    min="1"
+                    step="0.01"
+                    required>
+            </div>
+
+            <button type="submit">
+                <i class="fa-solid fa-plus"></i>
+                Add Expense
+            </button>
+
+        </form>
+
+    </div>
+
+    <!-- Summary -->
+    <div class="summary">
+
+        <div class="box">
+            <h3>Total Expenses</h3>
+            <span id="totalExpense">₹0</span>
+        </div>
+
+        <div class="box">
+            <h3>Categories</h3>
+            <span id="categoryCount">0</span>
+        </div>
+
+    </div>
+
+    <!-- Expense Table -->
+    <div class="table-card">
+
+        <h2>Expense History</h2>
+
+        <table>
+
+            <thead>
+                <tr>
+                    <th>Date</th>
+                    <th>Category</th>
+                    <th>Expense</th>
+                    <th>Amount</th>
+                    <th>Action</th>
+                </tr>
+            </thead>
+
+            <tbody id="expenseTableBody">
+            </tbody>
+
+        </table>
+
+    </div>
+
+</div>
+
+<script>
+
+const form = document.getElementById("expenseForm");
+const tbody = document.getElementById("expenseTableBody");
+
+/* Auto-fill today's date */
+document.getElementById("date").value =
+    new Date().toISOString().split("T")[0];
+
+/* Add Expense */
+form.addEventListener("submit", function(event) {
+
+    event.preventDefault();
+
+    const date = document.getElementById("date").value;
+    const category = document.getElementById("category").value;
+    const expenseName = document.getElementById("expenseName").value.trim();
+    const amount = Number(document.getElementById("amount").value);
+
+    if (!date || !expenseName || amount <= 0) {
+        alert("Please enter valid details.");
+        return;
+    }
+
+    const row = document.createElement("tr");
+
+    row.innerHTML = `
+        <td>${date}</td>
+        <td>${category}</td>
+        <td>${expenseName}</td>
+        <td>₹${amount.toFixed(2)}</td>
+        <td>
+            <button class="delete-btn">
+                Delete
+            </button>
+        </td>
+    `;
+
+    tbody.appendChild(row);
+
+    updateTotal();
+    updateCategoryCount();
+
+    form.reset();
+
+    document.getElementById("date").value =
+        new Date().toISOString().split("T")[0];
+});
+
+/* Delete Expense */
+document.addEventListener("click", function(event) {
+
+    if (event.target.classList.contains("delete-btn")) {
+
+        event.target.closest("tr").remove();
+
+        updateTotal();
+        updateCategoryCount();
+    }
+});
+
+/* Update Total Expense */
+function updateTotal() {
+
+    let total = 0;
+
+    document.querySelectorAll("#expenseTableBody tr").forEach(row => {
+
+        const amountText = row.children[3].textContent;
+
+        const amount = Number(
+            amountText.replace("₹", "")
+        );
+
+        if (!isNaN(amount)) {
+            total += amount;
+        }
+    });
+
+    document.getElementById("totalExpense").textContent =
+        `₹${total.toFixed(2)}`;
+}
+
+/* Update Category Count */
+function updateCategoryCount() {
+
+    const categories = new Set();
+
+    document.querySelectorAll("#expenseTableBody tr").forEach(row => {
+
+        categories.add(
+            row.children[1].textContent
+        );
+    });
+
+    document.getElementById("categoryCount").textContent =
+        categories.size;
+}
+
+/* Initial Load */
+updateTotal();
+updateCategoryCount();
+
+</script>
+
+</body>
+</html>
